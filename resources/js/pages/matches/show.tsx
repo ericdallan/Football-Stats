@@ -1,5 +1,6 @@
 import { ClubLogo, LeagueLogo, PlayerAvatar } from '@/components/football/entity-avatars';
 import { FixtureCard } from '@/components/football/fixture-card';
+import { PitchFormation } from '@/components/football/pitch-formation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -166,8 +167,29 @@ export default function MatchShow({ fixture, headToHead }: MatchShowProps) {
                     </Card>
                 </div>
 
-                {/* Lineups / Key Players from Both Clubs */}
-                {(fixture.home_club?.players?.length || fixture.away_club?.players?.length) ? (
+                {/* Team Formations & Starting XI Pitch View */}
+                {(fixture.lineups?.home?.starters?.length || fixture.lineups?.away?.starters?.length) ? (
+                    <section className="flex flex-col gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-lg font-semibold">Team Formations &amp; Starting XI</h2>
+                            {(fixture.home_formation || fixture.away_formation) && (
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span>{fixture.home_club?.short_name}: <strong>{fixture.home_formation ?? '—'}</strong></span>
+                                    <span>vs</span>
+                                    <span>{fixture.away_club?.short_name}: <strong>{fixture.away_formation ?? '—'}</strong></span>
+                                </div>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            {fixture.lineups?.home && fixture.lineups.home.starters.length > 0 && (
+                                <PitchFormation club={fixture.home_club} lineup={fixture.lineups.home} />
+                            )}
+                            {fixture.lineups?.away && fixture.lineups.away.starters.length > 0 && (
+                                <PitchFormation club={fixture.away_club} lineup={fixture.lineups.away} />
+                            )}
+                        </div>
+                    </section>
+                ) : (fixture.home_club?.players?.length || fixture.away_club?.players?.length) ? (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {[fixture.home_club, fixture.away_club].map((club) =>
                             club ? (

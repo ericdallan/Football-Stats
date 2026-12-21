@@ -71,6 +71,25 @@ export interface FixtureEvent {
     player_photo?: string | null;
 }
 
+export interface LineupPlayer {
+    name: string;
+    short_name: string;
+    external_id: string | null;
+    jersey: string;
+    position: string;
+    formation_place: number;
+    subbed_in: boolean;
+    subbed_out: boolean;
+    slug?: string | null;
+    photo_url?: string | null;
+}
+
+export interface TeamLineup {
+    formation: string | null;
+    starters: LineupPlayer[];
+    subs: LineupPlayer[];
+}
+
 export interface Fixture {
     id: number;
     league_id: number;
@@ -92,6 +111,9 @@ export interface Fixture {
     away_shots_on_target: number | null;
     home_xg: number | null;
     away_xg: number | null;
+    home_formation: string | null;
+    away_formation: string | null;
+    lineups: { home: TeamLineup | null; away: TeamLineup | null } | null;
     events: FixtureEvent[] | null;
     league?: League;
     home_club?: Club;

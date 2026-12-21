@@ -33,6 +33,9 @@ class Fixture extends Model
         'away_shots_on_target',
         'home_xg',
         'away_xg',
+        'home_formation',
+        'away_formation',
+        'lineups',
         'events',
         'external_id',
     ];
@@ -43,6 +46,7 @@ class Fixture extends Model
             'kickoff_at' => 'datetime',
             'home_xg' => 'float',
             'away_xg' => 'float',
+            'lineups' => 'array',
             'events' => 'array',
         ];
     }

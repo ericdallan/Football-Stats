@@ -98,9 +98,9 @@ class MatchController extends Controller
             'awayClub.players.currentStatistic',
         ]);
 
-        // Fetch & cache real match events (goals, cards, subs) on-demand for past/live matches
+        // Fetch & cache real match events + formations/lineups on-demand for past/live matches
         if (
-            $fixture->events === null
+            ($fixture->events === null || $fixture->lineups === null)
             && $fixture->status !== Fixture::STATUS_SCHEDULED
             && $fixture->external_id
             && config('football.provider') === 'livescore'
@@ -120,20 +120,26 @@ class MatchController extends Controller
             }
         }
 
-        // Resolve player slug & photo for every match event so every player name links to /players/{slug}
+        // Resolve player slug & photo for match events AND lineup starters/subs
         $clubPlayers = collect($fixture->homeClub?->players ?? [])
             ->merge($fixture->awayClub?->players ?? []);
         $byExtId = $clubPlayers->whereNotNull('external_id')->keyBy('external_id');
         $byName = $clubPlayers->keyBy(fn (Player $p) => strtolower($p->name));
 
-        $enrichedEvents = collect($fixture->events ?? [])->map(function (array $ev) use ($byExtId, $byName) {
-            $extId = $ev['player_external_id'] ?? null;
-            $nameKey = strtolower((string) ($ev['player'] ?? ''));
+        $resolvePlayer = function (?string $extId, ?string $name) use ($byExtId, $byName): ?Player {
+            $nameKey = strtolower((string) $name);
 
-            $matched = ($extId ? $byExtId->get((string) $extId) : null)
-                ?? $byName->get($nameKey)
-                ?? ($extId ? Player::where('external_id', (string) $extId)->first() : null)
-                ?? Player::where('name', $ev['player'] ?? '')->first();
+            return ($extId ? $byExtId->get($extId) : null)
+                ?? ($nameKey !== '' ? $byName->get($nameKey) : null)
+                ?? ($extId ? Player::where('external_id', $extId)->first() : null)
+                ?? ($name ? Player::where('name', $name)->first() : null);
+        };
+
+        $enrichedEvents = collect($fixture->events ?? [])->map(function (array $ev) use ($resolvePlayer) {
+            $matched = $resolvePlayer(
+                isset($ev['player_external_id']) ? (string) $ev['player_external_id'] : null,
+                $ev['player'] ?? null
+            );
 
             return [
                 ...$ev,
@@ -143,6 +149,37 @@ class MatchController extends Controller
         })->all();
 
         $fixture->setAttribute('events', $enrichedEvents);
+
+        if (is_array($fixture->lineups)) {
+            $enrichedLineups = [];
+            foreach (['home', 'away'] as $side) {
+                $sideData = $fixture->lineups[$side] ?? null;
+                if (! is_array($sideData)) {
+                    $enrichedLineups[$side] = null;
+                    continue;
+                }
+                foreach (['starters', 'subs'] as $group) {
+                    $sideData[$group] = collect($sideData[$group] ?? [])->map(function (array $p) use ($resolvePlayer) {
+                        $matched = $resolvePlayer(
+                            isset($p['external_id']) ? (string) $p['external_id'] : null,
+                            $p['name'] ?? null
+                        );
+
+                        return [
+                            ...$p,
+                            'slug' => $matched?->slug,
+                            'photo_url' => $matched?->photo_url ?? (
+                                ! empty($p['external_id'])
+                                    ? "https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/{$p['external_id']}.png&w=160&h=160"
+                                    : null
+                            ),
+                        ];
+                    })->all();
+                }
+                $enrichedLineups[$side] = $sideData;
+            }
+            $fixture->setAttribute('lineups', $enrichedLineups);
+        }
 
         $headToHead = Fixture::with(['homeClub', 'awayClub', 'league'])
             ->finished()

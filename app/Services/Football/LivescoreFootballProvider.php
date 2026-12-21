@@ -96,7 +96,68 @@ class LivescoreFootballProvider implements FootballDataProvider
             ];
         }
 
-        $fixture->update(['events' => $mappedEvents]);
+        // Parse team formations and Starting XI + Substitutes lineups
+        $rosters = $response->json('rosters', []);
+        $homeFormation = null;
+        $awayFormation = null;
+        $lineups = ['home' => null, 'away' => null];
+
+        foreach ($rosters as $idx => $rosterGroup) {
+            $teamExtId = (string) ($rosterGroup['team']['id'] ?? '');
+            $side = $teamExtId !== '' && $teamExtId === (string) $fixture->awayClub?->external_id
+                ? 'away'
+                : ($teamExtId !== '' && $teamExtId === (string) $fixture->homeClub?->external_id
+                    ? 'home'
+                    : ($idx === 0 ? 'home' : 'away'));
+
+            $formation = ! empty($rosterGroup['formation']) ? (string) $rosterGroup['formation'] : null;
+            if ($side === 'home') {
+                $homeFormation = $formation;
+            } else {
+                $awayFormation = $formation;
+            }
+
+            $starters = [];
+            $subs = [];
+            foreach ($rosterGroup['roster'] ?? [] as $entry) {
+                $athlete = $entry['athlete'] ?? [];
+                $name = $athlete['fullName'] ?? $athlete['displayName'] ?? null;
+                if (! $name) {
+                    continue;
+                }
+                $playerItem = [
+                    'name' => $name,
+                    'short_name' => $athlete['shortName'] ?? $name,
+                    'external_id' => isset($athlete['id']) ? (string) $athlete['id'] : null,
+                    'jersey' => (string) ($entry['jersey'] ?? ''),
+                    'position' => (string) ($entry['position']['abbreviation'] ?? ''),
+                    'formation_place' => (int) ($entry['formationPlace'] ?? 99),
+                    'subbed_in' => (bool) ($entry['subbedIn'] ?? false),
+                    'subbed_out' => (bool) ($entry['subbedOut'] ?? false),
+                ];
+
+                if (! empty($entry['starter'])) {
+                    $starters[] = $playerItem;
+                } else {
+                    $subs[] = $playerItem;
+                }
+            }
+
+            usort($starters, fn ($a, $b) => $a['formation_place'] <=> $b['formation_place']);
+
+            $lineups[$side] = [
+                'formation' => $formation,
+                'starters' => $starters,
+                'subs' => $subs,
+            ];
+        }
+
+        $fixture->update([
+            'events' => $mappedEvents,
+            'home_formation' => $homeFormation,
+            'away_formation' => $awayFormation,
+            'lineups' => $lineups,
+        ]);
 
         return true;
     }

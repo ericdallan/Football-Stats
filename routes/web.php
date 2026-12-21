@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeagueController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\StatisticsController;
 use Illuminate\Support\Facades\Route;
 
 // Public Footballnesia Portal
@@ -19,6 +20,7 @@ Route::get('/matches', [MatchController::class, 'index'])->name('matches.index')
 Route::get('/matches/{fixture}', [MatchController::class, 'show'])->name('matches.show');
 
 Route::get('/leagues', [LeagueController::class, 'index'])->name('leagues.index');
+Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
 
 Route::get('/clubs', [ClubController::class, 'index'])->name('clubs.index');
 Route::get('/clubs/{club:slug}', [ClubController::class, 'show'])->name('clubs.show');

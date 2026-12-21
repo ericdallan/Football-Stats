@@ -1,5 +1,6 @@
 import { ClubLogo, LeagueLogo, PlayerAvatar } from '@/components/football/entity-avatars';
 import { FixtureCard } from '@/components/football/fixture-card';
+import { MiniFormationPitch } from '@/components/football/pitch-formation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,12 +11,39 @@ import { type Club, type Fixture, formatMarketValue } from '@/types/football';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Calendar, MapPin, UserCheck } from 'lucide-react';
 
+interface FormationSummaryItem {
+    formation: string;
+    used: number;
+    wins: number;
+    draws: number;
+    losses: number;
+}
+
+interface FormationHistoryItem {
+    fixture_id: number;
+    date: string | null;
+    matchday: number;
+    formation: string;
+    is_home: boolean;
+    result: 'W' | 'D' | 'L';
+    score: string;
+    opponent: {
+        name: string;
+        slug: string;
+        code: string;
+        logo_url: string | null;
+        primary_color: string | null;
+    } | null;
+}
+
 interface ClubShowProps {
     club: Club;
     fixtures: Fixture[];
+    formationSummary: FormationSummaryItem[];
+    formationHistory: FormationHistoryItem[];
 }
 
-export default function ClubShow({ club, fixtures }: ClubShowProps) {
+export default function ClubShow({ club, fixtures, formationSummary, formationHistory }: ClubShowProps) {
     const stat = club.statistic;
     const played = stat?.matches_played || 1;
 
@@ -183,6 +211,77 @@ export default function ClubShow({ club, fixtures }: ClubShowProps) {
                                     </div>
                                     <Progress value={(stat.losses / played) * 100} />
                                 </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                )}
+
+                {/* Club Formation History */}
+                {formationSummary.length > 0 && (
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">Most Used Formation</CardTitle>
+                                <CardDescription>Tactical setup from recent matches</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex items-center gap-4">
+                                <MiniFormationPitch formation={formationSummary[0].formation} />
+                                <div className="flex flex-col gap-2.5 flex-1 min-w-0">
+                                    {formationSummary.map((item) => (
+                                        <div key={item.formation} className="flex items-center justify-between gap-2 text-xs">
+                                            <Badge variant="secondary" className="font-mono">
+                                                {item.formation}
+                                            </Badge>
+                                            <span className="text-muted-foreground tabular-nums">
+                                                {item.used}x ({item.wins}W-{item.draws}D-{item.losses}L)
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="lg:col-span-2">
+                            <CardHeader>
+                                <CardTitle className="text-base">Formation History by Match</CardTitle>
+                                <CardDescription>Click any match to inspect the full Starting XI pitch lineup</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex flex-col divide-y divide-border">
+                                {formationHistory.map((item) => (
+                                    <Link
+                                        key={item.fixture_id}
+                                        href={`/matches/${item.fixture_id}`}
+                                        className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-primary transition-colors"
+                                    >
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <Badge
+                                                variant={
+                                                    item.result === 'W'
+                                                        ? 'default'
+                                                        : item.result === 'L'
+                                                          ? 'destructive'
+                                                          : 'secondary'
+                                                }
+                                                className="w-6 justify-center shrink-0"
+                                            >
+                                                {item.result}
+                                            </Badge>
+                                            <span className="text-xs text-muted-foreground shrink-0">
+                                                W{item.matchday}
+                                            </span>
+                                            {item.opponent && <ClubLogo club={item.opponent} size="xs" />}
+                                            <span className="font-medium truncate">
+                                                {item.is_home ? 'vs' : '@'} {item.opponent?.name}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <span className="text-xs font-semibold tabular-nums">{item.score}</span>
+                                            <Badge variant="outline" className="font-mono text-xs">
+                                                {item.formation}
+                                            </Badge>
+                                        </div>
+                                    </Link>
+                                ))}
                             </CardContent>
                         </Card>
                     </div>

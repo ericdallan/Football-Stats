@@ -92,6 +92,7 @@ class FootballnesiaPortalTest extends TestCase
         $this->get('/matches')->assertOk();
         $this->get("/matches/{$this->fixture->id}")->assertOk();
         $this->get('/leagues')->assertOk();
+        $this->get('/statistics')->assertOk();
         $this->get('/clubs')->assertOk();
         $this->get("/clubs/{$this->club->slug}")->assertOk();
         $this->get('/players')->assertOk();

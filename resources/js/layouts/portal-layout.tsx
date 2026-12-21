@@ -4,7 +4,7 @@ import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, Home, LayoutDashboard, Menu, Newspaper, Shield, Trophy, Users } from 'lucide-react';
+import { BarChart3, CalendarDays, Home, LayoutDashboard, Menu, Newspaper, Shield, Trophy, Users } from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
 
 interface AuthUser {
@@ -24,8 +24,9 @@ interface SharedProps {
 
 const navItems = [
     { label: 'Home', href: '/', icon: Home },
-    { label: 'Matches & History', href: '/matches', icon: CalendarDays },
+    { label: 'Matches', href: '/matches', icon: CalendarDays },
     { label: 'Leagues', href: '/leagues', icon: Trophy },
+    { label: 'Statistics', href: '/statistics', icon: BarChart3 },
     { label: 'Clubs', href: '/clubs', icon: Shield },
     { label: 'Players', href: '/players', icon: Users },
     { label: 'News', href: '/news', icon: Newspaper },
