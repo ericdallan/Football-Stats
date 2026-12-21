@@ -3,7 +3,6 @@
 /.env
 /.env.*
 !/database/migrations
-/database/database.sqlite
 /storage/logs/*
 /storage/framework/cache/*
 /storage/framework/sessions/*
