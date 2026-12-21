@@ -6,6 +6,7 @@ use App\Services\Football\ApiFootballProvider;
 use App\Services\Football\Contracts\FootballDataProvider;
 use App\Services\Football\LivescoreFootballProvider;
 use App\Services\Football\LocalSeededProvider;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
     }
 }
