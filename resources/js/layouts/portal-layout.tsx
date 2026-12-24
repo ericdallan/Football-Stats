@@ -4,7 +4,7 @@ import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, CalendarDays, Home, LayoutDashboard, Menu, Newspaper, Shield, Trophy, Users } from 'lucide-react';
+import { BarChart3, CalendarDays, ExternalLink, Home, LayoutDashboard, Menu, Newspaper, Shield, Trophy, Users } from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
 
 interface AuthUser {
@@ -172,13 +172,25 @@ export default function PortalLayout({ children }: PropsWithChildren) {
                 {children}
             </main>
 
-            {/* Footer (Desktop) */}
-            <footer className="hidden md:block border-t border-border bg-card">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 text-xs text-muted-foreground">
-                    <span>© {new Date().getFullYear()} Footballnesia · Built with Laravel 12, Inertia &amp; shadcn/ui</span>
+            {/* Footer */}
+            <footer className="border-t border-border bg-card pb-16 md:pb-0">
+                <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 py-5 text-xs text-muted-foreground">
+                    <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
+                        <span>
+                            © {new Date().getFullYear()} Footballnesia ·{' '}
+                            <span className="font-medium text-foreground">Dev by Subagja Eric Dallan</span>
+                        </span>
+                        <Button asChild size="sm" variant="outline" className="h-7 gap-1.5 px-2.5 text-xs">
+                            <a href="https://ericdallan.github.io/" target="_blank" rel="noopener noreferrer">
+                                View Portfolio &amp; CV
+                                <ExternalLink className="size-3.5" />
+                            </a>
+                        </Button>
+                    </div>
                     <div className="flex items-center gap-4">
                         <Link href="/matches" className="hover:text-foreground">Matches</Link>
                         <Link href="/leagues" className="hover:text-foreground">Standings</Link>
+                        <Link href="/statistics" className="hover:text-foreground">Statistics</Link>
                         <Link href="/players" className="hover:text-foreground">Players</Link>
                         <Link href="/news" className="hover:text-foreground">News</Link>
                     </div>
